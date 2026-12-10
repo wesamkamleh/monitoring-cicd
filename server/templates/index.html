@@ -1,0 +1,55 @@
+{% extends "basis.html" %}
+{% block inhoud %}
+{% macro balk(p) -%}
+  <div class="balk"><div class="vul {{ 'rood' if (p or 0)|float > 85 else 'oranje' if (p or 0)|float > 60 else '' }}"
+       style="width: {{ p or 0 }}%"></div></div>
+{%- endmacro %}
+{% macro w(v, eenheid='') -%}{{ v if v is not none else '–' }}{{ eenheid if v is not none else '' }}{%- endmacro %}
+  <h1>Monitoring overzicht</h1>
+  <p class="info">Gegevens uit de database &middot; pagina ververst elke 30 seconden</p>
+
+  <div class="tegels">
+    <div class="tegel"><b>{{ systemen|length }}</b>systemen</div>
+    <div class="tegel"><b>{{ online }}</b>online</div>
+    <div class="tegel"><b>{{ systemen|length - online }}</b>offline</div>
+    <div class="tegel"><b>{{ systemen|selectattr('waarschuwingen')|list|length }}</b>met waarschuwing</div>
+  </div>
+
+  <div class="kaarten">
+  {% for m in systemen %}
+    <div class="kaart {{ 'offline' if not m.online else 'waarschuwing' if m.waarschuwingen else '' }}">
+      <h2><a href="/systeem/{{ m.hostname }}">{{ m.hostname }}</a></h2>
+      <div class="os">{{ m.os }} &middot; {{ m.ip }} &middot; laatst: {{ m.tijd }}</div>
+      <div style="margin-bottom:8px">
+        <span class="label {{ 'groen' if m.online else 'grijs' }}">{{ 'online' if m.online else 'offline' }}</span>
+        {% for x in m.waarschuwingen %}<span class="label rood">{{ x }} hoog</span>{% endfor %}
+      </div>
+      <div class="rij"><span>CPU ({{ w(m.cpu_kernen) }} kernen)</span><span>{{ w(m.cpu_perc, '%') }}</span></div>{{ balk(m.cpu_perc) }}
+      <div class="rij"><span>Geheugen</span><span>{{ w(m.mem_perc, '%') }}</span></div>{{ balk(m.mem_perc) }}
+      <div class="rij"><span>Swap</span><span>{{ w(m.swap_perc, '%') }}</span></div>{{ balk(m.swap_perc) }}
+      <div class="rij"><span>Schijf ({{ w(m.disk_vrij_gb) }} GB vrij)</span><span>{{ w(m.disk_perc, '%') }}</span></div>{{ balk(m.disk_perc) }}
+      <div class="rij"><span>Netwerk in / uit</span><span>{{ w(m.net_in_kbs) }} / {{ w(m.net_uit_kbs) }} KB/s</span></div>
+      <div class="rij"><span>Load (1 min)</span><span>{{ w(m.load_1m) }}</span></div>
+      <div class="rij"><span>Top-proces</span><span>{{ w(m.top_proces) }}{% if m.top_proces_cpu is not none %} ({{ m.top_proces_cpu }}%){% endif %}</span></div>
+      <div class="rij"><span>Uptime / gebruikers</span><span>{{ w(m.uptime_uur) }} uur / {{ w(m.gebruikers) }}</span></div>
+      <div class="rij"><span>Processen</span><span>{{ w(m.processen) }}</span></div>
+    </div>
+  {% else %}
+    <p>Nog geen metingen in de database.</p>
+  {% endfor %}
+  </div>
+
+  <h2>Laatste 50 metingen</h2>
+  <table>
+    <tr><th>Tijd</th><th>Systeem</th><th>CPU %</th><th>Geheugen %</th><th>Swap %</th><th>Schijf %</th>
+        <th>Net in/uit KB/s</th><th>Top-proces</th></tr>
+    {% for m in geschiedenis %}
+    <tr><td>{{ m.tijd }}</td><td><a href="/systeem/{{ m.hostname }}">{{ m.hostname }}</a></td>
+        <td class="{{ 'hoog' if (m.cpu_perc or 0) > grenzen.cpu_perc }}">{{ w(m.cpu_perc) }}</td>
+        <td class="{{ 'hoog' if (m.mem_perc or 0) > grenzen.mem_perc }}">{{ w(m.mem_perc) }}</td>
+        <td>{{ w(m.swap_perc) }}</td>
+        <td class="{{ 'hoog' if (m.disk_perc or 0) > grenzen.disk_perc }}">{{ w(m.disk_perc) }}</td>
+        <td>{{ w(m.net_in_kbs) }} / {{ w(m.net_uit_kbs) }}</td><td>{{ w(m.top_proces) }}</td></tr>
+    {% endfor %}
+  </table>
+{% endblock %}

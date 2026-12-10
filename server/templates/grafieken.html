@@ -1,0 +1,27 @@
+{% extends "basis.html" %}
+{% block titel %}Grafieken - Monitoring{% endblock %}
+{% block verversen %}{% endblock %}
+{% block inhoud %}
+  <h1>Grafieken</h1>
+  <p class="info">Live uit de database, gemaakt met matplotlib &middot; ververst elke 10 seconden &middot;
+     laatst ververst: <span id="klok">-</span></p>
+
+  <div class="grafiek"><img class="live" src="/grafiek/alle/cpu_perc.png" alt="CPU per agent"></div>
+  <div class="grafiek"><img class="live" src="/grafiek/alle/mem_perc.png" alt="Geheugen per agent"></div>
+  {% for h in hosts %}
+  <div class="grafiek"><img class="live" src="/grafiek/{{ h }}.png" alt="Grafiek {{ h }}"></div>
+  {% else %}
+  <p>Nog geen agents in de database.</p>
+  {% endfor %}
+
+<script>
+  function ververs() {
+    document.querySelectorAll("img.live").forEach(function (img) {
+      img.src = img.src.split("?")[0] + "?t=" + Date.now();
+    });
+    document.getElementById("klok").textContent = new Date().toLocaleTimeString("nl-NL");
+  }
+  document.getElementById("klok").textContent = new Date().toLocaleTimeString("nl-NL");
+  setInterval(ververs, 10000);
+</script>
+{% endblock %}

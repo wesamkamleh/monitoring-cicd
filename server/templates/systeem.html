@@ -1,0 +1,29 @@
+{% extends "basis.html" %}
+{% block titel %}{{ naam }} - Monitoring{% endblock %}
+{% block inhoud %}
+{% macro w(v) -%}{{ v if v is not none else '–' }}{%- endmacro %}
+  <p><a href="/">&larr; terug naar overzicht</a></p>
+  <h1>{{ naam }}</h1>
+  <p class="info">{{ info.os }} &middot; {{ info.ip }} &middot; eerst gezien {{ info.eerste_gezien }} &middot; laatst gezien {{ info.laatst_gezien }}</p>
+  <p>
+    <span class="label {{ 'groen' if laatste.online else 'grijs' }}">{{ 'online' if laatste.online else 'offline' }}</span>
+    {% for x in laatste.waarschuwingen %}<span class="label rood">{{ x }} hoog</span>{% endfor %}
+  </p>
+  <div class="tegels">
+    <div class="tegel"><b>{{ stat.aantal }}</b>metingen (24 uur)</div>
+    <div class="tegel"><b>{{ '%.1f'|format(stat.cpu_gem) if stat.cpu_gem is not none else '–' }}%</b>CPU gemiddeld</div>
+    <div class="tegel"><b>{{ '%.1f'|format(stat.cpu_max) if stat.cpu_max is not none else '–' }}%</b>CPU maximum</div>
+    <div class="tegel"><b>{{ '%.1f'|format(stat.mem_gem) if stat.mem_gem is not none else '–' }}%</b>geheugen gemiddeld</div>
+  </div>
+  <h2>Laatste 100 metingen</h2>
+  <table>
+    <tr><th>Tijd</th><th>CPU %</th><th>Load</th><th>Geh. %</th><th>Swap %</th><th>Schijf %</th><th>Vrij GB</th>
+        <th>Net in/uit</th><th>Gebruikers</th><th>Top-proces</th></tr>
+    {% for m in metingen %}
+    <tr><td>{{ m.tijd }}</td><td>{{ w(m.cpu_perc) }}</td><td>{{ w(m.load_1m) }}</td><td>{{ w(m.mem_perc) }}</td>
+        <td>{{ w(m.swap_perc) }}</td><td>{{ w(m.disk_perc) }}</td><td>{{ w(m.disk_vrij_gb) }}</td>
+        <td>{{ w(m.net_in_kbs) }} / {{ w(m.net_uit_kbs) }}</td><td>{{ w(m.gebruikers) }}</td>
+        <td>{{ w(m.top_proces) }}{% if m.top_proces_cpu is not none %} ({{ m.top_proces_cpu }}%){% endif %}</td></tr>
+    {% endfor %}
+  </table>
+{% endblock %}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  {% block verversen %}<meta http-equiv="refresh" content="30">{% endblock %}
+  <title>{% block titel %}Monitoring{% endblock %}</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 30px; color: #222; }
+    a { color: #1565c0; text-decoration: none; } a:hover { text-decoration: underline; }
+    h1 { margin-bottom: 4px; } .info { color: #666; margin-top: 0; }
+    .tegels { display: flex; gap: 16px; margin-bottom: 24px; }
+    .tegel { background: white; border-radius: 8px; padding: 12px 20px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    .tegel b { font-size: 26px; display: block; }
+    .kaarten { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 30px; }
+    .kaart { background: white; border-radius: 8px; padding: 16px 20px; width: 300px;
+             box-shadow: 0 1px 4px rgba(0,0,0,.1); border-top: 4px solid #2e7d32; }
+    .kaart.offline { border-top-color: #9e9e9e; opacity: .75; }
+    .kaart.waarschuwing { border-top-color: #c62828; }
+    .kaart h2 { margin: 0 0 4px; font-size: 18px; }
+    .os { color: #666; font-size: 13px; margin-bottom: 10px; }
+    .label { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; color: white; margin-right: 4px; }
+    .groen { background: #2e7d32; } .grijs { background: #9e9e9e; } .rood { background: #c62828; }
+    .rij { display: flex; justify-content: space-between; margin: 4px 0; }
+    .balk { background: #e3e7eb; border-radius: 4px; height: 8px; margin-bottom: 8px; }
+    .vul { height: 8px; border-radius: 4px; background: #2e7d32; }
+    .vul.oranje { background: #ef6c00; } .vul.rood { background: #c62828; }
+    table { border-collapse: collapse; width: 100%; background: white; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #eee; text-align: left; font-size: 14px; }
+    th { background: #37474f; color: white; }
+    td.hoog { color: #c62828; font-weight: bold; }
+    nav.menu { margin-bottom: 18px; } nav.menu a { margin-right: 18px; font-weight: bold; }
+    .agent { background: white; border-radius: 8px; padding: 16px 20px; margin-bottom: 26px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    .agent h2 { margin: 0 0 4px; }
+    .agent .tegels { margin: 12px 0 14px; } .agent .tegel { box-shadow: none; background: #f4f6f8; padding: 8px 14px; }
+    .agent .tegel b { font-size: 20px; }
+    .grafiek { background: white; border-radius: 8px; padding: 12px; margin-bottom: 22px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    .grafiek img { max-width: 100%; display: block; }
+  </style>
+</head>
+<body>
+<nav class="menu"><a href="/">Overzicht</a><a href="/agents">Per agent</a><a href="/grafieken">Grafieken</a><a href="/api/metingen">API (JSON)</a></nav>
+{% block inhoud %}{% endblock %}
+</body>
+</html>

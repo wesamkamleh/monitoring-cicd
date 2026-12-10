@@ -1,0 +1,12 @@
+[Unit]
+Description=Monitoring management-server (Flask)
+After=network-online.target
+
+[Service]
+User=student
+WorkingDirectory=/home/student/monitoring/server
+ExecStart=/home/student/mon-venv/bin/python3 app.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

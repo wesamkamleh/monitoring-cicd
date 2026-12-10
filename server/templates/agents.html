@@ -1,0 +1,45 @@
+{% extends "basis.html" %}
+{% block titel %}Per agent - Monitoring{% endblock %}
+{% block inhoud %}
+{% macro w(v) -%}{{ v if v is not none else '–' }}{%- endmacro %}
+{% macro g(v) -%}{{ '%.1f'|format(v) if v is not none else '–' }}{%- endmacro %}
+  <h1>Per agent</h1>
+  <p class="info">Alle gegevens komen uit de database &middot; per agent een eigen tabel</p>
+
+  {% for a in agents %}
+  <div class="agent">
+    <h2><a href="/systeem/{{ a.info.hostname }}">{{ a.info.hostname }}</a>
+      <span class="label {{ 'groen' if a.status.online else 'grijs' }}" style="vertical-align:middle">{{ 'online' if a.status.online else 'offline' }}</span>
+      {% for x in a.status.waarschuwingen %}<span class="label rood" style="vertical-align:middle">{{ x }} hoog</span>{% endfor %}
+    </h2>
+    <div class="os">{{ a.info.os }} &middot; {{ a.info.ip }} &middot; eerst gezien {{ a.info.eerste_gezien }} &middot; laatst gezien {{ a.info.laatst_gezien }}</div>
+
+    <div class="tegels">
+      <div class="tegel"><b>{{ a.stat.aantal }}</b>metingen</div>
+      <div class="tegel"><b>{{ g(a.stat.cpu_gem) }}%</b>CPU gemiddeld</div>
+      <div class="tegel"><b>{{ g(a.stat.cpu_max) }}%</b>CPU hoogste</div>
+      <div class="tegel"><b>{{ g(a.stat.mem_gem) }}%</b>geheugen gemiddeld</div>
+      <div class="tegel"><b>{{ g(a.stat.disk_min) }} GB</b>minst vrije schijf</div>
+      <div class="tegel"><b>{{ w(a.stat.top_proces) }}</b>meest actieve proces ({{ a.stat.top_keer }}×)</div>
+    </div>
+
+    <table>
+      <tr><th>Tijd</th><th>CPU %</th><th>Geheugen %</th><th>Swap %</th><th>Schijf %</th><th>Vrij GB</th>
+          <th>Net in/uit KB/s</th><th>Gebruikers</th><th>Top-proces</th></tr>
+      {% for m in a.metingen %}
+      <tr><td>{{ m.tijd }}</td>
+          <td class="{{ 'hoog' if (m.cpu_perc or 0) > 85 }}">{{ w(m.cpu_perc) }}</td>
+          <td class="{{ 'hoog' if (m.mem_perc or 0) > 85 }}">{{ w(m.mem_perc) }}</td>
+          <td>{{ w(m.swap_perc) }}</td>
+          <td class="{{ 'hoog' if (m.disk_perc or 0) > 90 }}">{{ w(m.disk_perc) }}</td>
+          <td>{{ w(m.disk_vrij_gb) }}</td><td>{{ w(m.net_in_kbs) }} / {{ w(m.net_uit_kbs) }}</td>
+          <td>{{ w(m.gebruikers) }}</td>
+          <td>{{ w(m.top_proces) }}{% if m.top_proces_cpu is not none %} ({{ m.top_proces_cpu }}%){% endif %}</td></tr>
+      {% endfor %}
+    </table>
+    <p class="info" style="margin-top:8px">Laatste 10 metingen &middot; <a href="/systeem/{{ a.info.hostname }}">alle metingen van {{ a.info.hostname }}</a></p>
+  </div>
+  {% else %}
+    <p>Nog geen agents in de database.</p>
+  {% endfor %}
+{% endblock %}
