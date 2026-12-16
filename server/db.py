@@ -90,8 +90,10 @@ def sla_meting_op(data):
 
         waarden = {VELDEN.get(k, k): v for k, v in data.items()}
         kolommen = ["hostname", "tijd", "ontvangen"] + KOLOMMEN
-        cur.execute(_sql(f"INSERT INTO metingen ({', '.join(kolommen)}) "  # nosec B608
-                         f"VALUES ({', '.join(['%s'] * len(kolommen))})"),
+        cur.execute(_sql("""INSERT INTO metingen (hostname, tijd, ontvangen, cpu_perc, cpu_kernen, load_1m,
+                             mem_perc, swap_perc, disk_perc, disk_vrij_gb, net_in_kbs, net_uit_kbs,
+                             uptime_uur, processen, gebruikers, top_proces, top_proces_cpu)
+                             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"""),
                     [waarden.get(k) for k in kolommen])
         conn.commit()
     except Exception:

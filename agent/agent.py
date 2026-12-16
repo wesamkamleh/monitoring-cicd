@@ -1,17 +1,31 @@
 import logging
+import os
 import platform
 import socket
 import time
 from datetime import datetime
+from pathlib import Path
 
 import psutil
 import requests
+import yaml
 
-SERVER_URL = "http://192.168.88.106:5000/management.py"
-INTERVAL = 30
-LOGBESTAND = "agent.log"
+MAP = Path(__file__).parent
 
-logging.basicConfig(filename=LOGBESTAND, level=logging.INFO,
+
+def laad_config(pad=MAP / "agent.yml"):
+    with open(pad, encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
+    return {"server_url": cfg["server_url"], "interval": int(cfg["interval"]),
+            "timeout": int(cfg.get("timeout", 5)), "logbestand": cfg.get("logbestand", "agent.log")}
+
+
+CONFIG = laad_config(os.environ.get("AGENT_CONFIG", MAP / "agent.yml"))
+SERVER_URL = CONFIG["server_url"]
+INTERVAL = CONFIG["interval"]
+TIMEOUT = CONFIG["timeout"]
+
+logging.basicConfig(filename=MAP / CONFIG["logbestand"], level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("agent")
 
@@ -82,7 +96,7 @@ def verzamel_metingen():
 
 def verstuur(metingen):
     try:
-        antwoord = requests.post(SERVER_URL, json=metingen, timeout=5)
+        antwoord = requests.post(SERVER_URL, json=metingen, timeout=TIMEOUT)
         antwoord.raise_for_status()
         log.info("Verstuurd: %s | antwoord server: %s", metingen, antwoord.text)
         print("Verstuurd:", metingen)

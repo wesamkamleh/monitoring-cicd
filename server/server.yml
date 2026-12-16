@@ -1,0 +1,18 @@
+server:
+  host: 0.0.0.0
+  poort: 5000
+  logbestand: server.log
+  offline_na_seconden: 120
+
+database:
+  type: sqlite
+  sqlite_pad: monitoring.db
+  host: localhost
+  gebruiker: monitor
+  naam: monitoring
+
+grenzen:
+  cpu_perc: 85
+  mem_perc: 85
+  disk_perc: 90
+  swap_perc: 50

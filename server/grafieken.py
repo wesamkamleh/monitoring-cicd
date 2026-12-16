@@ -1,10 +1,8 @@
 import io
 from datetime import datetime
 
-import matplotlib
-matplotlib.use("Agg")
-from matplotlib.figure import Figure  # noqa: E402
-from matplotlib.dates import DateFormatter  # noqa: E402
+from matplotlib.dates import DateFormatter
+from matplotlib.figure import Figure
 
 KLEUREN = ["#1565c0", "#c62828", "#2e7d32", "#ef6c00", "#6a1b9a", "#00838f"]
 

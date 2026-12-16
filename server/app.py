@@ -4,17 +4,18 @@ from pathlib import Path
 
 from flask import Flask, Response, abort, jsonify, render_template, request
 
+import config
 import db
 import grafieken
 
 MAP = Path(__file__).parent
-OFFLINE_NA_SECONDEN = 120
-GRENZEN = {"cpu_perc": 85, "mem_perc": 85, "disk_perc": 90, "swap_perc": 50}
+OFFLINE_NA_SECONDEN = config.OFFLINE_NA_SECONDEN
+GRENZEN = config.GRENZEN
 VERPLICHT = ["hostname", "tijd", "avg_cpu_perc", "mem_perc", "disk_perc", "free_diskspace"]
 NUMERIEK = ["avg_cpu_perc", "mem_perc", "disk_perc", "free_diskspace", "uptime_uur", "processen",
             "swap_perc", "cpu_kernen", "load_1m", "net_in_kbs", "net_uit_kbs", "gebruikers", "top_proces_cpu"]
 
-logging.basicConfig(filename=MAP / "server.log", level=logging.INFO,
+logging.basicConfig(filename=MAP / config.LOGBESTAND, level=logging.INFO,
                     format="%(asctime)s %(levelname)s %(message)s")
 logging.getLogger("werkzeug").setLevel(logging.WARNING)
 log = logging.getLogger("server")
@@ -55,8 +56,8 @@ def ontvang():
         log.error("Opslaan in database mislukt: %s", e)
         return "Opslaan mislukt", 500
 
-    hoog = [f"{k}={data[k]}" for k, g in [("avg_cpu_perc", 85), ("mem_perc", 85), ("disk_perc", 90)]
-            if data.get(k, 0) > g]
+    velden = {"avg_cpu_perc": "cpu_perc", "mem_perc": "mem_perc", "disk_perc": "disk_perc"}
+    hoog = [f"{k}={data[k]}" for k, g in velden.items() if data.get(k, 0) > GRENZEN[g]]
     if hoog:
         log.warning("Hoge waarde bij %s: %s", data["hostname"], ", ".join(hoog))
     log.info("Meting opgeslagen van %s (%s)", data["hostname"], request.remote_addr)
@@ -133,5 +134,5 @@ def api():
 
 if __name__ == "__main__":
     db.maak_tabellen()
-    log.info("Server gestart (database: %s)", db.config.DB_TYPE)
-    app.run(host="0.0.0.0", port=5000)  # nosec B104
+    log.info("Server gestart (config: %s, database: %s)", config.BESTAND, config.DB_TYPE)
+    app.run(host=config.HOST, port=config.POORT)
