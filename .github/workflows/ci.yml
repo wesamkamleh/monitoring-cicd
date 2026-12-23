@@ -37,7 +37,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install bandit pip-audit
-      - name: Bandit - controleert de eigen Python-code
+      - name: Bandit
         run: bandit -r server agent -ll
-      - name: pip-audit - controleert de dependencies op bekende kwetsbaarheden
-                run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
+      - name: pip-audit
+        run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
