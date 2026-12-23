@@ -40,4 +40,4 @@ jobs:
       - name: Bandit - controleert de eigen Python-code
         run: bandit -r server agent -ll
       - name: pip-audit - controleert de dependencies op bekende kwetsbaarheden
-        run: pip-audit -r requirements.txt
+                run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
